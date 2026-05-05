@@ -1,70 +1,218 @@
-# Getting Started with Create React App
+# Enterprise Todo Dashboard
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A production-style React 18 + TypeScript application refactored from legacy CRA + classic Redux into a scalable, feature-based architecture.
+
+## Overview
+
+This project demonstrates enterprise frontend standards in a practical Todo app:
+
+- Vite-based modern build system
+- Redux Toolkit with typed slices/selectors/hooks
+- Route-level layouts and protected routing
+- React Hook Form + Zod validation
+- Centralized HTTP client and storage abstractions
+- Reusable UI primitives and clean module boundaries
+
+## Features
+
+- Authentication flow (login/logout, token persistence, route protection)
+- Todo CRUD (create, edit, delete, toggle complete)
+- Search + status filter + pagination
+- Loading, empty, and error states
+- Lazy-loaded pages
+- Global error boundary support
+
+### Demo Credentials
+
+- Username: `admin`
+- Password: `admin123`
+
+## Tech Stack
+
+- React 18
+- TypeScript
+- Vite
+- Redux Toolkit + React Redux
+- React Router DOM v6
+- React Hook Form
+- Zod
+- Axios
+- SCSS
+- ESLint + Prettier
+- Husky + lint-staged + Commitlint
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- npm 10+
+
+### Installation
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+The app will run on `http://localhost:5173`.
+
+## Environment Variables
+
+Create `.env` from `.env.example`:
+
+```env
+VITE_API_BASE_URL=http://localhost:3001/api
+```
 
 ## Available Scripts
 
-In the project directory, you can run:
+- `npm run dev` - start development server
+- `npm run build` - type-check and production build
+- `npm run preview` - preview production build
+- `npm run lint` - run ESLint
+- `npm run format` - run Prettier
+- `npm run commitlint` - validate commit message format
 
-### `yarn start`
+## Project Structure
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+```text
+src/
+├── app/
+│   ├── layouts/            # auth/dashboard layouts
+│   ├── providers/          # provider composition + error boundary
+│   ├── router/             # route config + lazy loading
+│   └── store/              # RTK store + typed hooks
+├── assets/
+│   └── styles/             # global styles
+├── components/
+│   ├── forms/              # shared form wrappers
+│   └── ui/                 # reusable UI components
+├── config/                 # environment config
+├── constants/              # app constants
+├── features/
+│   ├── auth/
+│   │   ├── hooks/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── slice/
+│   │   ├── types/
+│   │   └── validation/
+│   └── todos/
+│       ├── components/
+│       ├── hooks/
+│       ├── pages/
+│       ├── services/
+│       ├── slice/
+│       ├── types/
+│       └── validation/
+├── lib/
+├── routes/
+├── services/
+│   ├── http/
+│   └── storage/
+├── types/
+├── utils/
+├── App.tsx
+└── main.tsx
+```
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## Architecture Decisions
 
-### `yarn test`
+### Redux Modernization
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- `createSlice` replaces legacy action/reducer boilerplate.
+- `createAsyncThunk` standardizes async lifecycle handling.
+- Feature-level state ownership improves modularity.
+- Memoized selectors reduce unnecessary rerenders.
+- Typed hooks (`useAppDispatch`, `useAppSelector`) improve safety and DX.
 
-### `yarn build`
+### Routing Strategy
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- Route layouts separate auth shell from dashboard shell.
+- `ProtectedRoute` centralizes access control logic.
+- Lazy-loaded pages improve initial load performance.
+- Route constants reduce hardcoded-string drift.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### API & Service Architecture
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- `services/http/client.ts` centralizes Axios setup/interceptors.
+- Request interceptor injects auth token.
+- Response interceptor normalizes error shape.
+- Feature services isolate business logic from view components.
+- Storage adapters isolate persistence concerns.
 
-### `yarn eject`
+### Forms and Validation
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+- React Hook Form provides efficient form state management.
+- Zod schemas keep validation declarative and reusable.
+- Schema types infer directly into form contracts.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Authentication Flow
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+1. User submits login form.
+2. Zod validates payload.
+3. Auth thunk calls auth service.
+4. Token is persisted in storage abstraction.
+5. Auth slice updates `token` and `user`.
+6. Protected routes allow/deny access based on auth state.
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+## Todo Flow
 
-## Learn More
+1. Todos load through async thunk on page entry.
+2. Selectors derive filtered and paginated lists.
+3. Create/update/delete actions dispatch thunks.
+4. Slice updates state via fulfilled/rejected handlers.
+5. UI reflects loading, empty, and error states.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Why This Structure Scales
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- Clear separation of app shell, domain logic, and shared systems
+- Feature folders support parallel team development
+- Reduced coupling between UI and infrastructure concerns
+- Predictable conventions improve onboarding speed
+- Strong typing reduces runtime defects during refactors
 
-### Code Splitting
+## Performance Notes
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+- Route-level code splitting with `lazy` + `Suspense`
+- Memoized selectors for filtered/paginated todo views
+- Efficient form rendering with React Hook Form
+- Limited rerenders through scoped state subscriptions
 
-### Analyzing the Bundle Size
+## Code Quality and Git Standards
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+- ESLint and Prettier enforce consistency
+- Husky + lint-staged run checks before commit
+- Commitlint ensures conventional commit messages
 
-### Making a Progressive Web App
+## Deployment
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+1. Build the app:
+   ```bash
+   npm run build
+   ```
+2. Deploy `dist/` to a static host (Netlify, Vercel, S3+CloudFront, Nginx)
+3. Configure `VITE_API_BASE_URL` for each environment
+4. Enable SPA fallback routing on server/CDN
 
-### Advanced Configuration
+## Future Improvements
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+- Integrate real backend APIs for auth and todos
+- Add optimistic updates and request cancellation
+- Add toast notifications and skeleton loaders
+- Add automated test suites (unit/integration/e2e)
+- Add dark mode and design token system
 
-### Deployment
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+## 👨‍💻 Author
 
-### `yarn build` fails to minify
+Built with ❤️ by a Bansi Borad
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+---
+
+<div align="center">
+  <strong>⭐ Star this repository if you found it helpful!</strong>
+</div>
